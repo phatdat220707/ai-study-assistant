@@ -57,11 +57,11 @@ def disconnect_api() -> None:
 def show_sources(sources: list[dict], *, select_one: bool = False) -> None:
     if not sources:
         return
-    with st.expander("Đối chiếu đoạn nguồn" if select_one else "Nguồn tham khảo"):
+    with st.expander("Inspect a source passage" if select_one else "Sources"):
         if select_one:
             by_citation = {source["citation"]: source for source in sources}
             citation = st.selectbox(
-                "Chọn mã trích dẫn trong ghi chú",
+                "Select a citation",
                 list(by_citation),
                 format_func=lambda code: source_label(by_citation[code]),
                 key="summary_reference",
@@ -78,44 +78,44 @@ assistant: StudyAssistant = st.session_state.assistant
 
 st.title("📚 AI Study Assistant")
 st.caption(
-    "Biến tài liệu học tập thành câu trả lời, bản tóm tắt, flashcard và bài quiz."
+    "Turn your documents into source-linked notes, answers, flashcards, and quizzes."
 )
 
 with st.sidebar:
-    st.header("Kết nối AI của bạn")
+    st.header("Connect OpenAI")
     with st.form("api_connection"):
         key = st.text_input("OpenAI API key", type="password", key="api_key_input")
         model = st.text_input("Model", value=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"))
-        connect = st.form_submit_button("Áp dụng cho phiên này")
+        connect = st.form_submit_button("Apply for this session")
     if connect:
         try:
             assistant.configure(key, model)
             clear_generated_content()
             st.success(
-                "Đã áp dụng cấu hình. Kết nối được kiểm tra khi bạn tạo nội dung."
+                "Settings saved for this session. The connection is checked when you generate content."
             )
         except StudyAssistantError as exc:
             st.error(str(exc))
     st.caption(
-        "Key được gửi tới máy chủ ứng dụng và dùng cho yêu cầu OpenAI trong phiên này; ứng dụng không lưu key xuống file. Chi phí API thuộc tài khoản của bạn."
+        "Your key is sent to the app server and used for OpenAI requests in this session. It is held in memory. Your OpenAI account is billed for usage."
     )
     if assistant.has_api_key:
-        st.button("Ngắt kết nối AI", on_click=disconnect_api)
+        st.button("Disconnect OpenAI", on_click=disconnect_api)
     st.divider()
-    st.header("Kho tài liệu")
+    st.header("Documents")
     st.caption(
-        "Tối đa 5 file, tổng 10 MB và 60.000 ký tự văn bản. PDF scan cần OCR trước."
+        "Up to 5 files, 10 MB and 60,000 characters in total. Scanned PDFs require OCR."
     )
     files = st.file_uploader(
-        "Tải PDF, DOCX, TXT hoặc Markdown",
+        "Upload PDF, DOCX, TXT, or Markdown",
         type=["pdf", "docx", "txt", "md"],
         accept_multiple_files=True,
         key=f"uploads_{st.session_state.upload_version}",
     )
     if st.button(
-        "Xử lý tài liệu", type="primary", use_container_width=True, disabled=not files
+        "Process documents", type="primary", use_container_width=True, disabled=not files
     ):
-        with st.spinner("Đang đọc và lập chỉ mục…"):
+        with st.spinner("Reading and indexing documents…"):
             documents, errors = extract_documents(files or [])
 
             if documents and not errors:
@@ -123,8 +123,8 @@ with st.sidebar:
                     assistant.index_documents(documents)
                     clear_generated_content()
                     st.success(
-                        f"Đã lập chỉ mục {len(documents)} tài liệu "
-                        f"({assistant.chunk_count} đoạn)."
+                        f"Indexed {len(documents)} document(s) "
+                        f"({assistant.chunk_count} passages)."
                     )
                 except StudyAssistantError as exc:
                     st.error(str(exc))
@@ -132,14 +132,14 @@ with st.sidebar:
             if errors:
                 if assistant.ready:
                     st.warning(
-                        "Bộ tài liệu mới chưa được áp dụng. "
-                        "Tài liệu đang dùng được giữ nguyên."
+                        "Could not replace the document set. "
+                        "Your existing documents are still available."
                     )
 
                 else:
                     st.warning(
-                        "Chưa có tài liệu nào được xử lý. "
-                        "Hãy sửa các lỗi bên dưới rồi thử lại."
+                        "No documents were processed. "
+                        "Resolve the errors below and try again."
                     )
 
             for error in errors:
@@ -147,49 +147,49 @@ with st.sidebar:
 
 
 if not assistant.ready:
-    st.write("Bắt đầu với hai tài liệu mẫu về phương pháp học, hoặc tải tài liệu của bạn ở thanh bên.")
+    st.write("Try the sample study materials or upload your own documents in the sidebar.")
 if st.button(
-    "Dùng thử với tài liệu mẫu",
+    "Load sample documents",
     type="secondary" if assistant.ready else "primary",
-    help="Thay bộ tài liệu đang dùng bằng một PDF nhiều trang và một tệp Markdown mẫu.",
+    help="Replace the current document set with a sample PDF and Markdown file.",
 ):
     try:
         documents, errors = load_demo_documents()
         if errors:
-            raise StudyAssistantError("Không đọc được tài liệu mẫu. Hãy kiểm tra thư mục demo.")
+            raise StudyAssistantError("Could not read the sample documents. Check the demo directory.")
         assistant.index_documents(documents)
         clear_generated_content()
-        st.success("Đã nạp tài liệu mẫu. Bấm Tạo bản tóm tắt để xem ghi chú có trích dẫn.")
+        st.success("Sample documents loaded. Select Generate notes to see notes with citations.")
     except (OSError, StudyAssistantError):
-        st.error("Không nạp được tài liệu mẫu. Hãy kiểm tra thư mục demo hoặc tải tài liệu của bạn.")
+        st.error("Could not load the sample documents. Check the demo directory or upload your own files.")
 
 with st.sidebar:
-    st.metric("Tài liệu", assistant.document_count)
-    st.metric("Đoạn văn", assistant.chunk_count)
-    mode = "OpenAI" if assistant.has_api_key else "Cục bộ (không cần API key)"
-    st.caption(f"Chế độ: {mode}")
-    st.button("Xóa phiên học", use_container_width=True, on_click=reset_session)
+    st.metric("Documents", assistant.document_count)
+    st.metric("Passages", assistant.chunk_count)
+    mode = "OpenAI" if assistant.has_api_key else "Local (no API key required)"
+    st.caption(f"Mode: {mode}")
+    st.button("Reset session", use_container_width=True, on_click=reset_session)
 
 tab_summary, tab_chat, tab_cards, tab_quiz = st.tabs(
-    ["📝 Tóm tắt", "💬 Hỏi đáp", "🃏 Flashcards", "✅ Quiz"]
+    ["📝 Study notes", "💬 Q&A", "🃏 Flashcards", "✅ Quiz"]
 )
 
 with tab_chat:
     if not assistant.ready:
-        st.info("Hãy tải ít nhất một tài liệu để bắt đầu.")
+        st.info("Load at least one document to begin.")
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message.get("sources"):
                 show_sources(message["sources"])
     if question := st.chat_input(
-        "Hỏi điều gì đó trong tài liệu…", disabled=not assistant.ready
+        "Ask a question about your documents…", disabled=not assistant.ready
     ):
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user"):
             st.markdown(question)
         with st.chat_message("assistant"):
-            with st.spinner("Đang tìm trong tài liệu…"):
+            with st.spinner("Searching your documents…"):
                 try:
                     answer, sources = assistant.answer(question)
                 except StudyAssistantError as exc:
@@ -201,18 +201,18 @@ with tab_chat:
         )
 
 with tab_summary:
-    st.subheader("Tạo ghi chú tóm tắt")
+    st.subheader("Generate study notes")
     if not assistant.ready:
-        st.info("Nạp tài liệu mẫu hoặc xử lý tệp tải lên để tạo ghi chú.")
+        st.info("Load the sample documents or process an upload to generate notes.")
     st.caption(
-        "Ghi chú cục bộ chọn các câu ôn tập từ tài liệu. Khi kết nối AI, yêu cầu tạo nội dung sẽ gửi đoạn văn liên quan tới OpenAI."
+        "Local notes extract sentences from your documents. Connecting OpenAI sends relevant text to OpenAI when you generate content."
     )
     focus = st.text_input(
-        "Chủ đề cần tập trung (không bắt buộc)",
-        placeholder="Ví dụ với tài liệu mẫu: retrieval practice",
+        "Focus topic (optional)",
+        placeholder="Sample topic: retrieval practice",
     )
-    if st.button("Tạo bản tóm tắt", disabled=not assistant.ready):
-        with st.spinner("Đang tổng hợp…"):
+    if st.button("Generate notes", disabled=not assistant.ready):
+        with st.spinner("Generating notes…"):
             try:
                 summary, sources = assistant.study_notes(focus)
                 st.session_state.summary = summary
@@ -221,7 +221,7 @@ with tab_summary:
             except StudyAssistantError as exc:
                 st.error(str(exc))
                 if st.session_state.get("summary"):
-                    st.caption("Ghi chú đã tạo trước đó vẫn hiển thị bên dưới.")
+                    st.caption("Your previous notes are shown below.")
     if summary := st.session_state.get("summary"):
         st.markdown(summary)
         sources = st.session_state.get("summary_sources", [])
@@ -229,14 +229,14 @@ with tab_summary:
         download = summary
         if sources:
             references = "\n".join(f"- {source_label(source)}" for source in sources)
-            download += f"\n\n## Đoạn nguồn\n\n{references}\n"
-        st.download_button("Tải ghi chú", download, "study-summary.md", "text/markdown")
+            download += f"\n\n## Source passages\n\n{references}\n"
+        st.download_button("Download notes", download, "study-summary.md", "text/markdown")
 
 with tab_cards:
-    st.subheader("Flashcards ôn tập")
-    card_count = st.slider("Số thẻ", 3, 15, 6)
-    if st.button("Tạo flashcards", disabled=not assistant.ready):
-        with st.spinner("Đang tạo thẻ…"):
+    st.subheader("Study flashcards")
+    card_count = st.slider("Number of cards", 3, 15, 6)
+    if st.button("Generate flashcards", disabled=not assistant.ready):
+        with st.spinner("Generating flashcards…"):
             st.session_state.pop("cards", None)
             try:
                 cards = assistant.flashcards(card_count)
@@ -253,7 +253,7 @@ with tab_cards:
                     )
                 ):
                     raise StudyAssistantError(
-                        "AI trả về flashcards không đúng cấu trúc. Hãy thử lại."
+                        "OpenAI returned an invalid flashcard format. Try again."
                     )
                 st.session_state.cards = cards[:card_count]
             except StudyAssistantError as exc:
@@ -264,21 +264,21 @@ with tab_cards:
             st.write(card["back"])
     if cards:
         st.download_button(
-            "Tải JSON",
+            "Download JSON",
             json.dumps(cards, ensure_ascii=False, indent=2),
             "flashcards.json",
             "application/json",
         )
 
 with tab_quiz:
-    st.subheader("Bài kiểm tra nhanh")
-    quiz_count = st.slider("Số câu", 3, 10, 5)
-    if st.button("Tạo quiz", disabled=not assistant.ready):
-        with st.spinner("Đang soạn câu hỏi…"):
+    st.subheader("Practice quiz")
+    quiz_count = st.slider("Number of questions", 3, 10, 5)
+    if st.button("Generate quiz", disabled=not assistant.ready):
+        with st.spinner("Generating questions…"):
             try:
                 quiz = assistant.quiz(quiz_count)
                 if not quiz:
-                    raise StudyAssistantError("Chưa có đủ câu văn để tạo quiz. Hãy thử tài liệu dài hơn.")
+                    raise StudyAssistantError("There is too little text to generate a quiz. Try a longer document.")
                 if (
                     not isinstance(quiz, list)
                     or not quiz
@@ -295,12 +295,12 @@ with tab_quiz:
                     )
                 ):
                     raise StudyAssistantError(
-                        "AI trả về quiz không đúng cấu trúc. Hãy thử lại."
+                        "OpenAI returned an invalid quiz format. Try again."
                     )
                 clear_quiz_result()
                 st.session_state.quiz = quiz[:quiz_count]
                 if len(quiz) < quiz_count:
-                    st.info(f"Đã tạo {len(quiz)} câu từ nội dung hiện có.")
+                    st.info(f"Generated {len(quiz)} questions from the available text.")
             except StudyAssistantError as exc:
                 st.error(str(exc))
     quiz = st.session_state.get("quiz", [])
@@ -317,24 +317,24 @@ with tab_quiz:
                     )
                     for index, item in enumerate(quiz)
                 ]
-                submitted = st.form_submit_button("Chấm điểm")
+                submitted = st.form_submit_button("Grade quiz")
             if submitted:
                 if any(answer is None for answer in answers):
-                    st.warning("Hãy chọn đáp án cho tất cả các câu trước khi chấm.")
+                    st.warning("Answer every question before grading the quiz.")
                 else:
                     score = sum(answer == item["answer"] for answer, item in zip(answers, quiz))
                     st.session_state.quiz_result = {"answers": answers, "score": score}
                     st.rerun()
         else:
-            st.success(f"Kết quả: {result['score']}/{len(quiz)}")
+            st.success(f"Score: {result['score']}/{len(quiz)}")
             for index, (answer, item) in enumerate(zip(result["answers"], quiz), 1):
-                status = "Đúng" if answer == item["answer"] else "Sai"
-                with st.expander(f"Câu {index} · {status}"):
+                status = "Correct" if answer == item["answer"] else "Incorrect"
+                with st.expander(f"Question {index} · {status}"):
                     st.write(item["question"])
-                    st.text(f"Bạn chọn: {answer}\nĐáp án đúng: {item['answer']}\n\n{item['explanation']}")
-            st.button("Làm lại quiz", on_click=clear_quiz_result)
+                    st.text(f"Your answer: {answer}\nCorrect answer: {item['answer']}\n\n{item['explanation']}")
+            st.button("Retake quiz", on_click=clear_quiz_result)
 
 st.divider()
 st.caption(
-    "Tài liệu và kết nối AI thuộc phiên đang mở, không phải kho lưu trữ lâu dài. Xóa phiên học để bỏ tài liệu, kết quả và key khỏi trạng thái phiên. Nội dung AI cần được đối chiếu với nguồn."
+    "Documents and OpenAI settings are held in session memory. Reset session clears documents, results, and your key. Verify AI-generated content against the source."
 )

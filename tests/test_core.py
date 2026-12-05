@@ -67,7 +67,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(arguments["max_output_tokens"], 2500)
         for chunk in self.assistant.chunks:
             self.assertIn(chunk["text"], arguments["input"])
-            self.assertIn("lesson.txt - đoạn", arguments["input"])
+            self.assertIn("lesson.txt - passage", arguments["input"])
         self.assertIn("Final section: verify this content", arguments["input"])
 
     def test_explicit_keys_belong_to_separate_instances(self):
@@ -161,7 +161,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(notes, response.output_text)
         self.assertEqual([source["page"] for source in sources], [2])
         prompt = self.assistant.client.responses.create.call_args.kwargs["input"]
-        self.assertIn("[T1.2] study-methods.pdf - đoạn 2, trang PDF 2", prompt)
+        self.assertIn("[T1.2] study-methods.pdf - passage 2, PDF page 2", prompt)
         for output in ("Missing citation", "Outside focused context [T1.1]"):
             with self.subTest(output=output):
                 response.output_text = output

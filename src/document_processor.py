@@ -16,7 +16,7 @@ SUPPORTED_EXTENSIONS = {"pdf", "docx", "txt", "md"}
 def _extract(uploaded_file) -> tuple[str, list[str] | None]:
     suffix = uploaded_file.name.rsplit(".", 1)[-1].lower()
     if suffix not in SUPPORTED_EXTENSIONS:
-        raise ValueError("Định dạng chưa được hỗ trợ.")
+        raise ValueError("Unsupported file format.")
     data = uploaded_file.getvalue()
     if suffix == "pdf":
         reader = PdfReader(BytesIO(data))
@@ -31,9 +31,9 @@ def _extract(uploaded_file) -> tuple[str, list[str] | None]:
 def extract_documents(files: Iterable) -> tuple[list[dict], list[str]]:
     files = list(files)
     if len(files) > MAX_FILES:
-        return [], ["Mỗi phiên được xử lý tối đa 5 file một lần."]
+        return [], ["Process up to 5 files at a time."]
     if sum(len(file.getvalue()) for file in files) > MAX_TOTAL_BYTES:
-        return [], ["Tổng dung lượng tài liệu không được vượt quá 10 MB."]
+        return [], ["The combined file size must be 10 MB or less."]
     documents, errors = [], []
     total_characters = 0
     for file in files:
@@ -41,7 +41,7 @@ def extract_documents(files: Iterable) -> tuple[list[dict], list[str]]:
             text, pages = _extract(file)
             if text.strip():
                 if total_characters + len(text) > MAX_TOTAL_CHARACTERS:
-                    errors.append(f"{file.name}: vượt giới hạn tổng 60.000 ký tự. Hãy chia nhỏ tài liệu.")
+                    errors.append(f"{file.name}: exceeds the combined limit of 60,000 characters. Split the document and try again.")
                     continue
                 document = {"source": file.name, "text": text}
                 if pages is not None:
@@ -49,9 +49,9 @@ def extract_documents(files: Iterable) -> tuple[list[dict], list[str]]:
                 documents.append(document)
                 total_characters += len(text)
             else:
-                errors.append(f"{file.name}: không tìm thấy văn bản (PDF có thể là bản scan).")
+                errors.append(f"{file.name}: no text found. A scanned PDF may need OCR.")
         except Exception:
-            errors.append(f"{file.name}: không đọc được file. Hãy kiểm tra định dạng, mã hóa hoặc mật khẩu bảo vệ.")
+            errors.append(f"{file.name}: could not read the file. Check its format, encoding, and password protection.")
     return documents, errors
 
 
