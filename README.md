@@ -65,3 +65,21 @@ python -B -m unittest discover -s tests -v
 ```
 
 The suite covers the sample-document flow using Streamlit AppTest, PDF page citations, duplicate filenames, quiz grading, and session reset. OpenAI calls are mocked in tests.
+
+## Offline retrieval evaluation
+
+Run this baseline from the repository root. It scores the existing TF-IDF retriever on the bundled PDF and practice plan without using an API key.
+
+```bash
+python -B -m tools.evaluate_retrieval
+```
+
+The [evaluation cases](evals/retrieval_cases.json) contain 16 questions with an expected source and supporting sentence, plus four questions the documents cannot answer. A hit must include the labeled evidence in the correct file and, for the PDF, on the correct page.
+
+| Check | Baseline |
+| --- | ---: |
+| Correct evidence ranked first | 15/16 |
+| Correct evidence in the top three | 16/16 |
+| Out-of-corpus questions that still retrieved a passage | 3/4 |
+
+For the paraphrase about explaining an idea without looking at the material, the Monday practice plan ranked above the PDF passage about closed-book explanations. For the final-exam-date question, the retriever still returned the practice plan even though it contains no exam date. The current scorer keeps any positive lexical match, so a retrieved passage can be irrelevant to the question. These results cover four passages from the bundled examples and measure retrieval only.
