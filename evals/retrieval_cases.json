@@ -1,0 +1,166 @@
+[
+  {
+    "id": "recall-before-notes",
+    "query": "What should I try before checking my notes?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 1,
+      "evidence": "recalling a concept before checking your notes"
+    }
+  },
+  {
+    "id": "spot-gaps",
+    "query": "How does explaining a topic without looking at the material help?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 1,
+      "evidence": "A closed-book explanation makes gaps in your understanding easier to notice."
+    }
+  },
+  {
+    "id": "correct-explanation",
+    "query": "What should I do with an explanation after I recall it?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 1,
+      "evidence": "Check each explanation against the source and correct any mistakes."
+    }
+  },
+  {
+    "id": "next-session",
+    "query": "How can a short self-test guide the next session?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 1,
+      "evidence": "A short self-test can reveal what to study in the next session."
+    }
+  },
+  {
+    "id": "across-days",
+    "query": "Which study technique distributes practice across multiple days?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 2,
+      "evidence": "Spaced practice distributes study sessions across several days."
+    }
+  },
+  {
+    "id": "reason-for-interval",
+    "query": "Why leave a gap between study sessions?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 2,
+      "evidence": "An interval between sessions gives you a chance to retrieve the idea again."
+    }
+  },
+  {
+    "id": "hard-vs-familiar",
+    "query": "Should I revisit harder ideas sooner or later than familiar ones?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 2,
+      "evidence": "Review difficult concepts sooner and leave more time before reviewing familiar concepts."
+    }
+  },
+  {
+    "id": "calendar",
+    "query": "What helps me track which topics are due for review?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 2,
+      "evidence": "A study calendar helps you track which topics are due for review."
+    }
+  },
+  {
+    "id": "mix-problems",
+    "query": "What does interleaved practice mean?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 3,
+      "evidence": "Interleaved practice mixes related problem types in the same study session."
+    }
+  },
+  {
+    "id": "choose-method",
+    "query": "Why practice different types of questions together?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 3,
+      "evidence": "Mixing problem types requires you to decide which method fits each question."
+    }
+  },
+  {
+    "id": "explain-method",
+    "query": "What should I justify once I solve a problem?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 3,
+      "evidence": "After solving a problem, explain why your chosen method applies to that problem."
+    }
+  },
+  {
+    "id": "recurring-errors",
+    "query": "What tool can help me learn from recurring mistakes?",
+    "expected": {
+      "source": "study-methods.pdf",
+      "page": 3,
+      "evidence": "Keep an error log so recurring mistakes can guide later practice."
+    }
+  },
+  {
+    "id": "monday-plan",
+    "query": "What is the Monday task in the one-week plan?",
+    "expected": {
+      "source": "practice-plan.md",
+      "page": null,
+      "evidence": "On Monday, read one lesson and close the material before writing a short explanation from memory."
+    }
+  },
+  {
+    "id": "midweek-plan",
+    "query": "What should I do in the middle of the week with questions I got wrong?",
+    "expected": {
+      "source": "practice-plan.md",
+      "page": null,
+      "evidence": "On Wednesday, answer the questions you missed and compare your reasoning with the original lesson."
+    }
+  },
+  {
+    "id": "friday-plan",
+    "query": "How should I select questions on Friday?",
+    "expected": {
+      "source": "practice-plan.md",
+      "page": null,
+      "evidence": "On Friday, mix questions from the current lesson with questions from earlier lessons."
+    }
+  },
+  {
+    "id": "correction-record",
+    "query": "What two things should I record when correcting an answer?",
+    "expected": {
+      "source": "practice-plan.md",
+      "page": null,
+      "evidence": "Record both the answer you gave and the evidence that supports the corrected answer."
+    }
+  },
+  {
+    "id": "study-duration",
+    "query": "How many minutes should each study session last?",
+    "expected": null
+  },
+  {
+    "id": "exam-date",
+    "query": "What is the exact date of the final exam?",
+    "expected": null
+  },
+  {
+    "id": "unrelated-science",
+    "query": "Name Neptune's largest moon.",
+    "expected": null
+  },
+  {
+    "id": "software",
+    "query": "Which flashcard app does the study plan recommend?",
+    "expected": null
+  }
+]
